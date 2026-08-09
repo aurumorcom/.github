@@ -46,7 +46,8 @@ on:
         default: 'global'
 
 jobs:
-  release:
+  tag-release:
+    name: tag-release
     runs-on: ubuntu-latest
     if: "!startsWith(github.event.head_commit.message, 'chore: release')"
     steps:
