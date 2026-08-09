@@ -120,4 +120,4 @@ outputs:
 
 runs:
   using: 'docker'
-  image: 'docker://ghcr.io/aurumorinc/llm-action-release:latest'
+  image: 'docker://ghcr.io/aurumorcom/llm-action-release:latest'

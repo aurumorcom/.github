@@ -9,7 +9,7 @@ fi
 
 IMAGE=$1
 TAG=$2
-IMAGE_NAME="ghcr.io/aurumorinc/${IMAGE}:${TAG}"
+IMAGE_NAME="ghcr.io/aurumorcom/${IMAGE}:${TAG}"
 GOSS_FILE="images/${IMAGE}/goss.yaml"
 
 if [ ! -f "$GOSS_FILE" ]; then
