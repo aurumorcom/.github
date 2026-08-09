@@ -1,4 +1,4 @@
-name: Semantic Release
+name: Tag & Release
 
 on:
   workflow_call:
@@ -61,14 +61,18 @@ jobs:
           LATEST_TAG=$(git tag --sort=-v:refname | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)
           if [ -z "$LATEST_TAG" ]; then
             echo "No semver tags found."
-            # Attempt to extract current version from bumpver via container
-            BUMPVER_CURRENT=$(docker run --rm -v "${PWD}:/github/workspace" -w /github/workspace --entrypoint bumpver ghcr.io/aurumorinc/llm-action-release:latest show --no-fetch 2>/dev/null | grep "Current Version:" | awk '{print $3}' || true)
-            if [ -n "$BUMPVER_CURRENT" ]; then
-              BASELINE_VERSION="$BUMPVER_CURRENT"
-              echo "Using bumpver current version as baseline: $BASELINE_VERSION"
+            CONFIG_ARG=""
+            if [ -f "bumpversion.toml" ]; then
+              CONFIG_ARG="--config-file bumpversion.toml"
+            fi
+            # Attempt to extract current version from bump-my-version via container
+            BUMPVERSION_CURRENT=$(docker run --rm -v "${PWD}:/github/workspace" -w /github/workspace --entrypoint bump-my-version ghcr.io/aurumorcom/llm-action-release:latest show $CONFIG_ARG current_version 2>/dev/null || true)
+            if [ -n "$BUMPVERSION_CURRENT" ]; then
+              BASELINE_VERSION="$BUMPVERSION_CURRENT"
+              echo "Using bump-my-version current version as baseline: $BASELINE_VERSION"
             else
               BASELINE_VERSION="0.1.0"
-              echo "bumpver not configured or failed. Using fallback baseline: $BASELINE_VERSION"
+              echo "bump-my-version not configured or failed. Using fallback baseline: $BASELINE_VERSION"
             fi
             
             echo "Creating baseline tag $BASELINE_VERSION at the root commit..."
@@ -123,7 +127,7 @@ jobs:
 
       - name: LLM Release Action
         id: llm_release
-        uses: aurumorinc/.github/images/llm-action-release@main
+        uses: aurumorcom/.github/images/llm-action-release@main
         with:
           model: ${{ inputs.model }}
           dry_run: ${{ inputs.dry_run }}
@@ -155,12 +159,15 @@ jobs:
       - name: Bump Version
         if: ${{ !inputs.dry_run }}
         run: |
-          # If the file already contains the target version, bumpver will crash with an invariant error (1.0.0 > 1.0.0).
-          # We can gracefully skip bumpver if the file's current version already matches NEW_VERSION.
-          if docker run --rm -v "${PWD}:/github/workspace" -w /github/workspace --entrypoint bumpver ghcr.io/aurumorinc/llm-action-release:latest show --no-fetch | grep -q "Current Version: ${{ env.NEW_VERSION }}"; then
-            echo "Files are already at version ${{ env.NEW_VERSION }}. Skipping bumpver."
+          CONFIG_ARG=""
+          if [ -f "bumpversion.toml" ]; then
+            CONFIG_ARG="--config-file bumpversion.toml"
+          fi
+          CURRENT_FILE_VERSION=$(docker run --rm -v "${PWD}:/github/workspace" -w /github/workspace --entrypoint bump-my-version ghcr.io/aurumorcom/llm-action-release:latest show $CONFIG_ARG current_version 2>/dev/null || true)
+          if [ "$CURRENT_FILE_VERSION" = "${{ env.NEW_VERSION }}" ]; then
+            echo "Files are already at version ${{ env.NEW_VERSION }}. Skipping bump-my-version."
           else
-            docker run --rm -v "${PWD}:/github/workspace" -w /github/workspace --entrypoint bumpver ghcr.io/aurumorinc/llm-action-release:latest update --set-version ${{ env.NEW_VERSION }} --no-commit --ignore-vcs-tag
+            docker run --rm -v "${PWD}:/github/workspace" -w /github/workspace --entrypoint bump-my-version ghcr.io/aurumorcom/llm-action-release:latest bump $CONFIG_ARG --new-version ${{ env.NEW_VERSION }} --no-commit --no-tag
           fi
 
       - name: Extract Changelog
