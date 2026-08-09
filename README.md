@@ -51,7 +51,7 @@ on:
       - main
 
 jobs:
-  release:
+  tag-release:
     uses: aurumorcom/.github/.github/workflows/tag-release.yaml@main
     with:
       model: 'gemini/gemini-3.5-flash-lite'
