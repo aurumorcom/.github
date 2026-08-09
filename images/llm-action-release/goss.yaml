@@ -29,13 +29,14 @@ command:
     exec: "curl --version"
     exit-status: 0
 
-  check_bumpver:
-    exec: "bumpver --help"
+  check_bump_my_version:
+    exec: "bump-my-version --help"
     exit-status: 0
 
   test_litellm_import:
     exec: "python3 -c 'import litellm'"
     exit-status: 0
+    timeout: 30000
 
   test_boto3_import:
     exec: "python3 -c 'import boto3'"

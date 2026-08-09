@@ -8,7 +8,7 @@ if [ "$#" -ne 1 ]; then
 fi
 
 TAG=$1
-IMAGE_NAME="ghcr.io/aurumorinc/llm-action-release"
+IMAGE_NAME="ghcr.io/aurumorcom/llm-action-release"
 IMAGE_TAG="${IMAGE_NAME}:${TAG}"
 IMAGE_LATEST="${IMAGE_NAME}:latest"
 DOCKERFILE="images/llm-action-release/Dockerfile"
