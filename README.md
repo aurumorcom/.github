@@ -11,7 +11,7 @@ Welcome to the central `.github` repository for **Aurumor Inc.** This repository
 ├── .github/
 │   ├── pull_request_template.md             # Default Pull Request template for org repositories
 │   └── workflows/
-│       ├── release.yaml                     # Reusable Semantic Release workflow (LLM-driven)
+│       ├── tag-release.yaml                 # Reusable Semantic Release workflow (LLM-driven)
 │       └── build-llm-release-action.yaml    # Maintenance workflow for pre-built action container
 ├── .agents/                                 # Agent skills and MCP configurations
 │   └── skills/
@@ -25,6 +25,7 @@ Welcome to the central `.github` repository for **Aurumor Inc.** This repository
 ├── scripts/
 │   ├── build.sh                             # Script to build Docker image
 │   └── test.sh                              # Script to run dgoss validation tests
+├── bumpversion.toml                         # Standard template for bump-my-version
 ├── Makefile                                 # Build automation (make build, test, push)
 └── VERSIONING.md                            # Global Semantic Versioning 2.0.0 policy
 ```
@@ -33,9 +34,9 @@ Welcome to the central `.github` repository for **Aurumor Inc.** This repository
 
 ## 🛠 Shared Workflows
 
-### 1. Reusable Semantic Release Workflow ([`.github/workflows/release.yaml`](.github/workflows/release.yaml:1))
+### 1. Reusable Semantic Release Workflow ([`.github/workflows/tag-release.yaml`](.github/workflows/tag-release.yaml:1))
 
-A central, reusable workflow designed to automate releases across Aurumor Inc. repositories using AI-powered commit analysis and automated version bumping (`bumpver`).
+A central, reusable workflow designed to automate releases across Aurumor Inc. repositories using AI-powered commit analysis and automated version bumping (`bump-my-version`).
 
 #### Usage in Downstream Repositories
 
@@ -51,7 +52,7 @@ on:
 
 jobs:
   release:
-    uses: aurumorinc/.github/.github/workflows/release.yaml@main
+    uses: aurumorcom/.github/.github/workflows/tag-release.yaml@main
     with:
       model: 'gemini/gemini-3.5-flash-lite'
       versioning: 'global'
@@ -73,7 +74,7 @@ jobs:
 
 ### 2. LLM Release Action Container Maintenance ([`.github/workflows/build-llm-release-action.yaml`](.github/workflows/build-llm-release-action.yaml:1))
 
-A scheduled maintenance workflow that periodically builds, validates, and publishes the pre-built Docker image for `llm-release-action` to GitHub Container Registry (`ghcr.io/aurumorinc/llm-action-release:latest`).
+A scheduled maintenance workflow that periodically builds, validates, and publishes the pre-built Docker image for `llm-release-action` to GitHub Container Registry (`ghcr.io/aurumorcom/llm-action-release:latest`).
 
 * **Triggers**: Schedule (Weekly on Sundays at 03:00 UTC), manual `workflow_dispatch`, and re-usable `workflow_call`.
 
@@ -117,7 +118,7 @@ make push IMAGE=llm-action-release TAG=latest
 ### Testing Harness details
 
 * [`scripts/test.sh`](scripts/test.sh:1) downloads a pinned version of `goss` and `dgoss` (`v0.4.8`) into `./.bin/`.
-* [`images/llm-action-release/goss.yaml`](images/llm-action-release/goss.yaml:1) validates required system tools (`git`, `jq`, `curl`, `python3`), source code structure, and Python package imports (`litellm`, `boto3`, `pydantic`, `yaml`, `langcodes`, etc.).
+* [`images/llm-action-release/goss.yaml`](images/llm-action-release/goss.yaml:1) validates required system tools (`git`, `jq`, `curl`, `python3`, `bump-my-version`), source code structure, and Python package imports (`litellm`, `boto3`, `pydantic`, `yaml`, `langcodes`, etc.).
 
 ---
 
