@@ -18,9 +18,9 @@ test:
 	bash ./scripts/test.sh $(IMAGE) $(TAG)
 
 push:
-	docker push ghcr.io/aurumorinc/$(IMAGE):$(TAG)
+	docker push ghcr.io/aurumorcom/$(IMAGE):$(TAG)
 
 clean:
-	docker rmi ghcr.io/aurumorinc/$(IMAGE):$(TAG) || true
+	docker rmi ghcr.io/aurumorcom/$(IMAGE):$(TAG) || true
 
 all: build test
