@@ -172,11 +172,10 @@ jobs:
           fi
 
       - name: Extract Changelog
+        env:
+          CHANGELOGS_JSON: ${{ steps.llm_release.outputs.changelogs }}
         run: |
-          # The output is a JSON string. We write it to a file then parse it.
-          echo '${{ steps.llm_release.outputs.changelogs }}' > changelogs.json
-          jq -r '.developer.en' changelogs.json > CHANGELOG.md
-          rm changelogs.json
+          jq -r '.developer.en' <<< "$CHANGELOGS_JSON" > CHANGELOG.md
 
       - name: Commit & Push
         if: ${{ !inputs.dry_run }}
